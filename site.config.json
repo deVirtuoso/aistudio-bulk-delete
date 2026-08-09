@@ -1,0 +1,13 @@
+{
+  "_comment": "Single source of truth for prices and links. Edit here, then run: node apply-config.mjs   (save this file as UTF-8 — it contains a £ sign)",
+
+  "checkoutUrl": "https://buy.stripe.com/9B614mfDI3NF7qe2NabbG00",
+  "webstoreUrl": "REPLACE_WEBSTORE_URL",
+  "supportEmail": "REPLACE_SUPPORT_EMAIL",
+
+  "price": {
+    "display": "£4.99",
+    "unit": "once",
+    "note": "VAT added at checkout where applicable"
+  }
+}

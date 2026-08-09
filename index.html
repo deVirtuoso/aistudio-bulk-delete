@@ -7,15 +7,18 @@
 <meta name="description" content="Checkboxes and a delete button for the Google AI Studio library. Clear hundreds of chats in one pass instead of one at a time. Works offline, collects nothing.">
 
 <!-- ==================================================================
-     BEFORE PUBLISHING, EDIT THESE TWO THINGS:
+     DO NOT EDIT PRICES OR LINKS HERE.
 
-       1. Every  href="REPLACE_CHECKOUT_URL"  below → your Gumroad /
-          Lemon Squeezy / Stripe checkout link.
-       2. Every  href="REPLACE_WEBSTORE_URL"   below → your Chrome Web
-          Store listing, once it is approved.
+     They live in site.config.json. Change them there, then run:
 
-     The price appears in two places (hero pill and pricing card), both
-     marked with a PRICE comment.
+         node apply-config.mjs
+
+     which rewrites every tagged spot on this page. The tags are
+     data-link="checkout|webstore|support" and
+     data-price="display|unit|note" — add either to a new element and it
+     is maintained from then on.
+
+         node apply-config.mjs --check    fails if the page has drifted
      ================================================================== -->
 
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -371,7 +374,7 @@ footer a:hover { color: var(--ink); }
       <a class="hide-sm" href="#how">How it works</a>
       <a class="hide-sm" href="#pricing">Pricing</a>
       <a class="hide-sm" href="#faq">FAQ</a>
-      <a class="btn btn-primary" href="REPLACE_CHECKOUT_URL">Get Pro</a>
+      <a class="btn btn-primary" data-link="checkout" href="https://buy.stripe.com/9B614mfDI3NF7qe2NabbG00">Get Pro</a>
     </nav>
   </div>
 </header>
@@ -389,10 +392,10 @@ footer a:hover { color: var(--ink); }
         through your whole selection while you go and do something else.
       </p>
       <div class="btn-row">
-        <a class="btn btn-primary" href="REPLACE_CHECKOUT_URL">Get Pro</a>
-        <a class="btn" href="REPLACE_WEBSTORE_URL">Install free version</a>
+        <a class="btn btn-primary" data-link="checkout" href="https://buy.stripe.com/9B614mfDI3NF7qe2NabbG00">Get Pro</a>
+        <a class="btn" data-link="webstore" href="REPLACE_WEBSTORE_URL">Install free version</a>
         <!-- PRICE (1 of 2) -->
-        <span class="pricetag"><b>$9</b> once — no subscription</span>
+        <span class="pricetag"><b data-price="display">£4.99</b> <span data-price="unit">once</span> — no subscription</span>
       </div>
     </div>
 
@@ -511,7 +514,7 @@ footer a:hover { color: var(--ink); }
             <li class="no">Shift-click range select</li>
             <li class="no">Progress and time remaining</li>
           </ul>
-          <a class="btn" href="REPLACE_WEBSTORE_URL">Install free</a>
+          <a class="btn" data-link="webstore" href="REPLACE_WEBSTORE_URL">Install free</a>
         </div>
 
         <div class="plan feature">
@@ -520,7 +523,8 @@ footer a:hover { color: var(--ink); }
             <p class="muted" style="margin-top:.35rem;font-size:.9rem">For clearing the whole thing</p>
           </div>
           <!-- PRICE (2 of 2) -->
-          <div class="amount">$9 <small>once</small></div>
+          <div class="amount"><span data-price="display">£4.99</span> <small data-price="unit">once</small></div>
+          <p class="muted" style="margin:-.6rem 0 0;font-size:.8rem" data-price="note">VAT added at checkout where applicable</p>
           <ul>
             <li>Everything in Free</li>
             <li><b>No limit</b> — delete as many as you select</li>
@@ -530,7 +534,7 @@ footer a:hover { color: var(--ink); }
             <li>Per-item timings and failure log</li>
             <li>Use it on all your computers</li>
           </ul>
-          <a class="btn btn-primary" href="REPLACE_CHECKOUT_URL">Get Pro</a>
+          <a class="btn btn-primary" data-link="checkout" href="https://buy.stripe.com/9B614mfDI3NF7qe2NabbG00">Get Pro</a>
         </div>
       </div>
     </div>
@@ -616,7 +620,7 @@ footer a:hover { color: var(--ink); }
             Open the extension, click <b>Enter a key</b>, paste it in. That's the
             whole activation.</p>
             <p>If it hasn't arrived, check spam first, then email
-            <a href="mailto:REPLACE_SUPPORT_EMAIL">support</a> and it'll be resent.</p>
+            <a data-link="support" href="mailto:REPLACE_SUPPORT_EMAIL">support</a> and it'll be resent.</p>
           </div>
         </details>
 
@@ -671,7 +675,7 @@ footer a:hover { color: var(--ink); }
         <div>
           <h3>Removing your data</h3>
           <p class="muted" style="margin-top:.6rem">
-            Email <a href="mailto:REPLACE_SUPPORT_EMAIL">support</a> and your address
+            Email <a data-link="support" href="mailto:REPLACE_SUPPORT_EMAIL">support</a> and your address
             is deleted from the licence records. Your key keeps working — it is
             verified by signature on your own machine, not looked up anywhere.
           </p>
@@ -732,11 +736,11 @@ footer a:hover { color: var(--ink); }
       <h2 style="margin-top:.7rem">Stop clicking delete.</h2>
       <p class="lede" style="margin-top:.85rem">
         Install the free version and clear three. If you like how it works,
-        Pro is nine dollars and removes the ceiling.
+        Pro is <span data-price="display">£4.99</span> and removes the ceiling.
       </p>
       <div class="btn-row" style="margin-top:1.8rem">
-        <a class="btn btn-primary" href="REPLACE_CHECKOUT_URL">Get Pro</a>
-        <a class="btn" href="REPLACE_WEBSTORE_URL">Install free version</a>
+        <a class="btn btn-primary" data-link="checkout" href="https://buy.stripe.com/9B614mfDI3NF7qe2NabbG00">Get Pro</a>
+        <a class="btn" data-link="webstore" href="REPLACE_WEBSTORE_URL">Install free version</a>
       </div>
     </div>
   </section>
@@ -747,11 +751,11 @@ footer a:hover { color: var(--ink); }
   <div class="wrap">
     <div class="cols">
       <span>© <span id="year">2026</span> AI Studio Bulk Delete</span>
-      <a href="REPLACE_WEBSTORE_URL">Chrome Web Store</a>
+      <a data-link="webstore" href="REPLACE_WEBSTORE_URL">Chrome Web Store</a>
       <a href="#faq">FAQ</a>
       <a href="#privacy">Privacy</a>
       <a href="#terms">Terms</a>
-      <a href="mailto:REPLACE_SUPPORT_EMAIL">Contact</a>
+      <a data-link="support" href="mailto:REPLACE_SUPPORT_EMAIL">Contact</a>
     </div>
     <p class="legal">
       Not affiliated with, endorsed by, or sponsored by Google LLC. “Google AI
