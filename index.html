@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Studio Bulk Delete — clear your library in one pass</title>
+<meta name="description" content="Checkboxes and a delete button for the Google AI Studio library. Clear hundreds of chats in one pass instead of one at a time. Works offline, collects nothing.">
+
+<!-- ==================================================================
+     BEFORE PUBLISHING, EDIT THESE TWO THINGS:
+
+       1. Every  href="REPLACE_CHECKOUT_URL"  below → your Gumroad /
+          Lemon Squeezy / Stripe checkout link.
+       2. Every  href="REPLACE_WEBSTORE_URL"   below → your Chrome Web
+          Store listing, once it is approved.
+
+     The price appears in two places (hero pill and pricing card), both
+     marked with a PRICE comment.
+     ================================================================== -->
+
+<meta property="og:title" content="AI Studio Bulk Delete">
+<meta property="og:description" content="Clear hundreds of Google AI Studio chats in one pass instead of one at a time.">
+<meta property="og:type" content="website">
+
+<style>
+/* ---------------------------------------------------------------- tokens */
+:root {
+  --bone:      #edeeec;
+  --bone-2:    #e4e6e2;
+  --ink:       #14171c;
+  --ink-soft:  #2b3038;
+  --slate:     #5b6672;
+  --rule:      #cfd2cc;
+  --rule-firm: #b6bab3;
+  --brass:     #7c5a11;
+  --brass-lit: #b4832a;
+  --teal:      #2f6f5e;
+  --danger:    #a8321e;
+  --surface:   #f6f7f5;
+  --raised:    #ffffff;
+  --shadow:    0 1px 2px rgba(20,23,28,.06), 0 8px 24px -12px rgba(20,23,28,.18);
+
+  --display: "Iowan Old Style", "Charter", "Bitstream Charter", "Sitka Text", Georgia, serif;
+  --body: ui-sans-serif, -apple-system, "Segoe UI Variable Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+
+  --measure: 66ch;
+  --pad: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bone:      #14171c;
+    --bone-2:    #1a1e25;
+    --ink:       #e6e7e3;
+    --ink-soft:  #c3c7c1;
+    --slate:     #949c9f;
+    --rule:      #2b3038;
+    --rule-firm: #3a414b;
+    --brass:     #d9a441;
+    --brass-lit: #e8bd68;
+    --teal:      #6fbfa4;
+    --danger:    #e2705b;
+    --surface:   #171b21;
+    --raised:    #1d222a;
+    --shadow:    0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+  }
+}
+
+/* The viewer's own toggle must win over the OS preference, both ways. */
+:root[data-theme="dark"] {
+  --bone:#14171c; --bone-2:#1a1e25; --ink:#e6e7e3; --ink-soft:#c3c7c1;
+  --slate:#949c9f; --rule:#2b3038; --rule-firm:#3a414b; --brass:#d9a441;
+  --brass-lit:#e8bd68; --teal:#6fbfa4; --danger:#e2705b; --surface:#171b21;
+  --raised:#1d222a; --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -14px rgba(0,0,0,.7);
+}
+:root[data-theme="light"] {
+  --bone:#edeeec; --bone-2:#e4e6e2; --ink:#14171c; --ink-soft:#2b3038;
+  --slate:#5b6672; --rule:#cfd2cc; --rule-firm:#b6bab3; --brass:#7c5a11;
+  --brass-lit:#b4832a; --teal:#2f6f5e; --danger:#a8321e; --surface:#f6f7f5;
+  --raised:#ffffff; --shadow:0 1px 2px rgba(20,23,28,.06), 0 8px 24px -12px rgba(20,23,28,.18);
+}
+
+/* ------------------------------------------------------------------ base */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bone);
+  color: var(--ink);
+  font: 400 clamp(1rem, .96rem + .18vw, 1.075rem)/1.62 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { font-family: var(--display); font-weight: 600; text-wrap: balance; letter-spacing: -.012em; margin: 0; }
+h1 { font-size: clamp(2.15rem, 1.5rem + 3vw, 3.6rem); line-height: 1.06; }
+h2 { font-size: clamp(1.5rem, 1.15rem + 1.5vw, 2.1rem); line-height: 1.15; }
+h3 { font-size: 1.115rem; line-height: 1.3; }
+p { margin: 0; }
+a { color: inherit; }
+
+.wrap { width: 100%; max-width: 74rem; margin-inline: auto; padding-inline: var(--pad); }
+.col { max-width: var(--measure); }
+
+.eyebrow {
+  font: 600 .715rem/1 var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.lede { font-size: 1.135em; color: var(--ink-soft); }
+.muted { color: var(--slate); }
+
+:where(a, button, input, summary):focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* --------------------------------------------------------------- buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  font: 600 .95rem/1 var(--body);
+  padding: .82rem 1.35rem;
+  border: 1px solid var(--rule-firm);
+  background: var(--raised);
+  color: var(--ink);
+  border-radius: 3px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease, transform .15s ease;
+}
+.btn:hover { border-color: var(--brass); transform: translateY(-1px); }
+
+.btn-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bone);
+}
+.btn-primary:hover { background: var(--brass); border-color: var(--brass); color: #fff; }
+:root[data-theme="dark"] .btn-primary:hover,
+:root:not([data-theme="light"]) .btn-primary:hover { color: #14171c; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .btn-primary:hover { color: #fff; }
+}
+
+.btn-row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+
+/* ---------------------------------------------------------------- header */
+.masthead {
+  border-bottom: 1px solid var(--rule);
+  position: sticky; top: 0; z-index: 50;
+  background: color-mix(in srgb, var(--bone) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+.masthead .wrap {
+  display: flex; align-items: center; gap: 1.5rem;
+  min-height: 4rem;
+}
+.brand {
+  font: 600 1.02rem/1 var(--display);
+  letter-spacing: -.01em;
+  text-decoration: none;
+  display: flex; align-items: center; gap: .6rem;
+}
+.brand .glyph {
+  width: 1.3rem; height: 1.3rem; flex: none;
+  border: 1.5px solid currentColor; border-radius: 2px;
+  position: relative;
+}
+.brand .glyph::after {
+  content: ""; position: absolute; inset: 3px 2px auto 2px; height: 1.5px;
+  background: var(--brass); box-shadow: 0 4px 0 var(--brass), 0 8px 0 currentColor;
+}
+.nav { margin-left: auto; display: flex; align-items: center; gap: 1.5rem; }
+.nav a { font-size: .9rem; text-decoration: none; color: var(--slate); }
+.nav a:hover { color: var(--ink); }
+.nav .btn { padding: .55rem 1rem; font-size: .875rem; }
+@media (max-width: 42rem) { .nav .hide-sm { display: none; } }
+
+/* ----------------------------------------------------------------- hero */
+.hero { padding-block: clamp(3rem, 8vw, 5.5rem) clamp(2rem, 5vw, 3rem); }
+.hero h1 { margin-block: 1rem .9rem; }
+.hero .lede { max-width: 46ch; }
+.hero .btn-row { margin-top: 1.9rem; }
+
+.pricetag {
+  font: 500 .875rem/1 var(--mono);
+  color: var(--slate);
+  display: inline-flex; align-items: center; gap: .5ch;
+}
+.pricetag b { color: var(--ink); font-weight: 600; }
+
+/* ------------------------------------------------------------ the demo */
+.demo {
+  margin-top: clamp(2.5rem, 6vw, 3.75rem);
+  border: 1px solid var(--rule-firm);
+  border-radius: 5px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.demo-chrome {
+  display: flex; align-items: center; gap: .55rem;
+  padding: .7rem .9rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--bone-2);
+}
+.dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--rule-firm); flex: none; }
+.demo-url {
+  margin-left: .6rem; font: 500 .78rem/1 var(--mono); color: var(--slate);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+
+.demo-body { padding: 0; }
+
+table.lib { width: 100%; border-collapse: collapse; font-size: .9rem; }
+table.lib th {
+  text-align: left; font: 600 .7rem/1 var(--mono);
+  letter-spacing: .1em; text-transform: uppercase; color: var(--slate);
+  padding: .7rem .9rem; border-bottom: 1px solid var(--rule);
+}
+table.lib td { padding: .68rem .9rem; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+table.lib tr:last-child td { border-bottom: 0; }
+.c-check { width: 2.4rem; }
+.c-when { width: 7.5rem; color: var(--slate); font-variant-numeric: tabular-nums; font-size: .82rem; white-space: nowrap; }
+@media (max-width: 34rem) { .c-when { display: none; } }
+
+.box {
+  width: 1rem; height: 1rem; border: 1.5px solid var(--rule-firm);
+  border-radius: 2px; display: block; position: relative; background: var(--raised);
+  transition: background .18s ease, border-color .18s ease;
+}
+.box::after {
+  content: ""; position: absolute; left: 3px; top: .5px;
+  width: 4px; height: 8px; border: solid #fff; border-width: 0 1.6px 1.6px 0;
+  transform: rotate(45deg) scale(0); transform-origin: center;
+  transition: transform .18s cubic-bezier(.3,1.5,.6,1);
+}
+tr.on .box { background: var(--brass); border-color: var(--brass); }
+tr.on .box::after { transform: rotate(45deg) scale(1); }
+
+tr.row { transition: opacity .3s ease, background .25s ease; }
+tr.row .title { position: relative; display: inline-block; }
+/* The strike sweeps as the item is removed — the ledger being ruled off. */
+tr.row .title::after {
+  content: ""; position: absolute; left: -2px; right: -2px; top: 52%;
+  height: 1.5px; background: var(--danger); transform: scaleX(0);
+  transform-origin: left center; transition: transform .42s ease;
+}
+tr.working { background: color-mix(in srgb, var(--brass) 12%, transparent); }
+tr.working .title::after { transform: scaleX(1); }
+tr.gone { opacity: 0; }
+
+.demo-bar {
+  display: flex; align-items: center; gap: .7rem; flex-wrap: wrap;
+  padding: .75rem .9rem;
+  border-top: 1px solid var(--rule-firm);
+  background: var(--bone-2);
+  font-size: .82rem;
+}
+.demo-bar .label { font-weight: 600; }
+.plan-chip {
+  font: 600 .66rem/1 var(--mono); letter-spacing: .09em; text-transform: uppercase;
+  padding: .3rem .5rem; border: 1px solid var(--rule-firm); border-radius: 999px;
+  color: var(--slate); white-space: nowrap;
+}
+.plan-chip.pro { color: var(--brass); border-color: var(--brass); background: color-mix(in srgb, var(--brass) 12%, transparent); }
+.fake-btn {
+  padding: .42rem .7rem; border: 1px solid var(--rule-firm); border-radius: 3px;
+  background: var(--raised); color: var(--ink); font-size: .8rem; white-space: nowrap;
+}
+.fake-btn.danger { background: var(--danger); border-color: var(--danger); color: #fff; font-weight: 600; }
+.demo-count { color: var(--slate); font-variant-numeric: tabular-nums; margin-left: auto; }
+.demo-status { font-variant-numeric: tabular-nums; color: var(--brass); min-height: 1.2em; }
+
+.demo-caption {
+  display: flex; gap: 1rem; align-items: baseline; flex-wrap: wrap;
+  margin-top: .85rem; font-size: .82rem; color: var(--slate);
+}
+.replay {
+  font: inherit; background: none; border: 0; padding: 0;
+  color: var(--brass); cursor: pointer; text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* -------------------------------------------------------------- sections */
+section { padding-block: clamp(3rem, 7vw, 5rem); border-top: 1px solid var(--rule); }
+.section-head { margin-bottom: 2.25rem; }
+.section-head h2 { margin-top: .7rem; }
+.section-head p { margin-top: .85rem; }
+
+.two {
+  display: grid; gap: clamp(1.5rem, 4vw, 3rem);
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+}
+
+.note {
+  border-left: 2px solid var(--brass);
+  padding: .1rem 0 .1rem 1.1rem;
+  color: var(--ink-soft);
+}
+
+/* ----------------------------------------------------------------- plans */
+.plans { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); align-items: start; }
+.plan {
+  border: 1px solid var(--rule-firm); border-radius: 5px;
+  background: var(--surface); padding: 1.6rem;
+  display: flex; flex-direction: column; gap: 1.1rem;
+}
+.plan.feature { border-color: var(--brass); background: var(--raised); box-shadow: var(--shadow); }
+.plan .amount { font: 600 2.35rem/1 var(--display); letter-spacing: -.02em; }
+.plan .amount small { font: 500 .82rem/1 var(--mono); color: var(--slate); letter-spacing: 0; }
+.plan ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .58rem; font-size: .93rem; }
+.plan li { display: flex; gap: .65rem; align-items: baseline; }
+.plan li::before { content: "+"; font: 600 .9rem/1.4 var(--mono); color: var(--teal); flex: none; }
+.plan li.no { color: var(--slate); }
+.plan li.no::before { content: "\2013"; color: var(--rule-firm); }
+.plan .btn { width: 100%; }
+
+/* ------------------------------------------------------------------- faq */
+.faq { display: flex; flex-direction: column; }
+details {
+  border-bottom: 1px solid var(--rule);
+  padding: 1.05rem 0;
+}
+details summary {
+  cursor: pointer; font-weight: 600; list-style: none;
+  display: flex; gap: 1rem; align-items: baseline;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::after {
+  content: "+"; margin-left: auto; color: var(--brass);
+  font: 400 1.15rem/1 var(--mono); flex: none;
+  transition: transform .2s ease;
+}
+details[open] summary::after { content: "\2013"; }
+details .answer { margin-top: .8rem; color: var(--ink-soft); max-width: var(--measure); }
+details .answer p + p { margin-top: .7rem; }
+
+/* ---------------------------------------------------------------- footer */
+footer { border-top: 1px solid var(--rule); padding-block: 2.75rem 3.5rem; font-size: .855rem; color: var(--slate); }
+footer .cols { display: flex; gap: 1.5rem 2.5rem; flex-wrap: wrap; align-items: baseline; }
+footer a { color: var(--slate); }
+footer a:hover { color: var(--ink); }
+.legal { margin-top: 1.6rem; max-width: 62ch; font-size: .8rem; line-height: 1.55; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .btn:hover { transform: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="masthead">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="glyph" aria-hidden="true"></span> Bulk&nbsp;Delete</a>
+    <nav class="nav">
+      <a class="hide-sm" href="#how">How it works</a>
+      <a class="hide-sm" href="#pricing">Pricing</a>
+      <a class="hide-sm" href="#faq">FAQ</a>
+      <a class="btn btn-primary" href="REPLACE_CHECKOUT_URL">Get Pro</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ============================================================ hero -->
+  <div class="hero wrap">
+    <div class="col">
+      <p class="eyebrow">Chrome extension for Google AI Studio</p>
+      <h1>Empty your AI&nbsp;Studio library in one pass.</h1>
+      <p class="lede">
+        AI Studio deletes chats one at a time — open the menu, click delete,
+        confirm, repeat. This adds checkboxes and a delete button that works
+        through your whole selection while you go and do something else.
+      </p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="REPLACE_CHECKOUT_URL">Get Pro</a>
+        <a class="btn" href="REPLACE_WEBSTORE_URL">Install free version</a>
+        <!-- PRICE (1 of 2) -->
+        <span class="pricetag"><b>$9</b> once — no subscription</span>
+      </div>
+    </div>
+
+    <!-- The demo is the pitch: free run stops at 3, Pro clears the rest. -->
+    <div class="demo" id="demo">
+      <div class="demo-chrome">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="demo-url">aistudio.google.com/library</span>
+      </div>
+      <div class="demo-body">
+        <table class="lib">
+          <thead>
+            <tr>
+              <th class="c-check"><span class="box" aria-hidden="true"></span></th>
+              <th>Name</th>
+              <th class="c-when">Last modified</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="demo-bar">
+        <span class="label">Bulk delete</span>
+        <span class="plan-chip" id="chip">Free · 3 per run</span>
+        <span class="fake-btn" id="selectAll">Select all</span>
+        <span class="fake-btn danger" id="delBtn">Delete selected</span>
+        <span class="demo-status" id="status"></span>
+        <span class="demo-count" id="count">0 of 7 selected</span>
+      </div>
+    </div>
+    <p class="demo-caption">
+      <span>A simulation, at speed. Real runs take roughly 10–20 seconds per item.</span>
+      <button class="replay" id="replay" type="button">Replay</button>
+    </p>
+  </div>
+
+  <!-- ========================================================== how -->
+  <section id="how">
+    <div class="wrap">
+      <div class="section-head col">
+        <p class="eyebrow">How it works</p>
+        <h2>It clicks the same buttons you would.</h2>
+        <p class="lede">
+          There is no bulk-delete API in AI Studio, so the extension drives the
+          site's own interface for each item: open the menu, click delete, confirm,
+          wait for the row to go, move to the next one.
+        </p>
+      </div>
+
+      <div class="two">
+        <div>
+          <h3>Your chats go to trash, not the void</h3>
+          <p class="muted" style="margin-top:.6rem">
+            Exactly as if you had deleted them by hand — recoverable for 30 days.
+            Nothing here reaches past the buttons already on your screen.
+          </p>
+        </div>
+        <div>
+          <h3>Stop whenever you like</h3>
+          <p class="muted" style="margin-top:.6rem">
+            The run halts after the item in flight. Whatever is left stays selected,
+            so starting again picks up where you stopped.
+          </p>
+        </div>
+        <div>
+          <h3>Built for the slow part</h3>
+          <p class="muted" style="margin-top:.6rem">
+            Every delete makes AI Studio refetch the whole library, so the next item
+            is missing from the page for seconds. Items are tracked by their URL,
+            not their position, so the queue survives the list being rebuilt.
+          </p>
+        </div>
+        <div>
+          <h3>Nothing leaves your browser</h3>
+          <p class="muted" style="margin-top:.6rem">
+            No account, no sign-in, no analytics, no server. The extension makes no
+            network requests at all, and asks for no permissions beyond the AI Studio
+            page itself.
+          </p>
+        </div>
+      </div>
+
+      <p class="note col" style="margin-top:2.5rem">
+        Be realistic about the clock: roughly 10–20 seconds per item, and the
+        bottleneck is AI Studio, not the extension. Clearing 200 chats is a
+        30–60 minute job. Leave the tab open, or work in batches.
+      </p>
+    </div>
+  </section>
+
+  <!-- ====================================================== pricing -->
+  <section id="pricing">
+    <div class="wrap">
+      <div class="section-head col">
+        <p class="eyebrow">Pricing</p>
+        <h2>Pay once. That's the whole model.</h2>
+        <p class="lede">
+          The free version is genuinely useful for small clear-outs. Pro is for
+          the day you look at 400 accumulated chats and decide today is the day.
+        </p>
+      </div>
+
+      <div class="plans">
+        <div class="plan">
+          <div>
+            <h3>Free</h3>
+            <p class="muted" style="margin-top:.35rem;font-size:.9rem">For the occasional tidy-up</p>
+          </div>
+          <div class="amount">$0</div>
+          <ul>
+            <li>Checkboxes on every row</li>
+            <li><b>3 items per run</b></li>
+            <li>Stop mid-run</li>
+            <li>Goes to trash, 30-day recovery</li>
+            <li class="no">Select all</li>
+            <li class="no">Shift-click range select</li>
+            <li class="no">Progress and time remaining</li>
+          </ul>
+          <a class="btn" href="REPLACE_WEBSTORE_URL">Install free</a>
+        </div>
+
+        <div class="plan feature">
+          <div>
+            <h3>Pro</h3>
+            <p class="muted" style="margin-top:.35rem;font-size:.9rem">For clearing the whole thing</p>
+          </div>
+          <!-- PRICE (2 of 2) -->
+          <div class="amount">$9 <small>once</small></div>
+          <ul>
+            <li>Everything in Free</li>
+            <li><b>No limit</b> — delete as many as you select</li>
+            <li>Select all, in one click</li>
+            <li>Shift-click to select a range</li>
+            <li>Live progress with time remaining</li>
+            <li>Per-item timings and failure log</li>
+            <li>Use it on all your computers</li>
+          </ul>
+          <a class="btn btn-primary" href="REPLACE_CHECKOUT_URL">Get Pro</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================== faq -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="section-head col">
+        <p class="eyebrow">Questions</p>
+        <h2>The things worth knowing first.</h2>
+      </div>
+
+      <div class="faq col" style="max-width:56rem">
+        <details open>
+          <summary>Can I get my chats back?</summary>
+          <div class="answer">
+            <p>Yes, for 30 days. Deleted items go to your AI Studio trash exactly as
+            they would if you removed them by hand, because that is literally what
+            happens — the extension clicks the same menu you would.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>How long does it actually take?</summary>
+          <div class="answer">
+            <p>Roughly 10–20 seconds per item. That is AI Studio's pace, not the
+            extension's: every delete triggers a full reload of your library, and the
+            next item simply isn't on the page until that finishes.</p>
+            <p>200 chats is a 30–60 minute job. You can leave the tab in the
+            background and get on with something else.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Do I need an account or an internet connection?</summary>
+          <div class="answer">
+            <p>Neither. Your licence key is checked on your own machine using a
+            signature the extension can verify by itself. There is no sign-up, no
+            activation call, and no server that can go down and lock you out.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>What do you collect about me?</summary>
+          <div class="answer">
+            <p>Nothing. The extension makes no network requests whatsoever. It asks
+            for one permission — local storage, to remember your licence key — and
+            runs only on the AI Studio library page.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Can I use one key on more than one computer?</summary>
+          <div class="answer">
+            <p>Yes. It's your licence — put it on every machine you use. There is no
+            device limit and nothing phoning home to count.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>What happens if Google changes the page?</summary>
+          <div class="answer">
+            <p>It may break, and updates are included with your licence. Because the
+            extension works by driving AI Studio's own interface, a redesign can stop
+            it working until it's updated to match. That is the honest trade for a
+            tool that needs no special access to your account.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Which browsers does it work in?</summary>
+          <div class="answer">
+            <p>Chrome 137 or newer, and Chromium-based browsers that keep pace with it
+            — Edge, Brave, Opera, Arc. Not Firefox or Safari.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>How do I get my key after paying?</summary>
+          <div class="answer">
+            <p>By email, straight after checkout — usually within a few minutes.
+            Open the extension, click <b>Enter a key</b>, paste it in. That's the
+            whole activation.</p>
+            <p>If it hasn't arrived, check spam first, then email
+            <a href="mailto:REPLACE_SUPPORT_EMAIL">support</a> and it'll be resent.</p>
+          </div>
+        </details>
+
+        <details>
+          <summary>Can I get a refund?</summary>
+          <div class="answer">
+            <p>Yes — if it doesn't do what this page says, reply to your receipt and
+            you'll get your money back. Try the free version first; it's the same
+            deletion engine, just capped at three items a run.</p>
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================================================ privacy + terms -->
+  <section id="privacy">
+    <div class="wrap">
+      <div class="section-head col">
+        <p class="eyebrow">Privacy</p>
+        <h2>There is nothing to collect, so nothing is collected.</h2>
+      </div>
+
+      <div class="two">
+        <div>
+          <h3>The extension</h3>
+          <p class="muted" style="margin-top:.6rem">
+            Makes no network requests of any kind. It asks for one permission —
+            local storage — used solely to remember your licence key, which Chrome
+            syncs between your own signed-in browsers. No analytics, no telemetry,
+            no error reporting. Your chats, prompts and account are never read,
+            copied or transmitted.
+          </p>
+        </div>
+        <div>
+          <h3>This website</h3>
+          <p class="muted" style="margin-top:.6rem">
+            A single static page. No cookies, no analytics, no trackers, no
+            embedded third-party scripts. Nothing about your visit is logged
+            beyond whatever standard request records the host keeps.
+          </p>
+        </div>
+        <div>
+          <h3>When you buy</h3>
+          <p class="muted" style="margin-top:.6rem">
+            Checkout is handled by our payment provider, who collects the details
+            needed to take payment and issue a receipt. Your card details are never
+            seen or stored here. The only thing retained is the email address your
+            licence was issued to, so the key can be resent if you lose it.
+          </p>
+        </div>
+        <div>
+          <h3>Removing your data</h3>
+          <p class="muted" style="margin-top:.6rem">
+            Email <a href="mailto:REPLACE_SUPPORT_EMAIL">support</a> and your address
+            is deleted from the licence records. Your key keeps working — it is
+            verified by signature on your own machine, not looked up anywhere.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="terms">
+    <div class="wrap">
+      <div class="section-head col">
+        <p class="eyebrow">Terms</p>
+        <h2>The short version, which is the whole version.</h2>
+      </div>
+
+      <div class="two">
+        <div>
+          <h3>What you're buying</h3>
+          <p class="muted" style="margin-top:.6rem">
+            A personal licence to use the Pro features, on as many of your own
+            devices as you like. It does not expire, and updates are included.
+            Please don't share or resell your key.
+          </p>
+        </div>
+        <div>
+          <h3>Refunds</h3>
+          <p class="muted" style="margin-top:.6rem">
+            If it doesn't do what this page says, reply to your receipt within 30
+            days and you'll be refunded in full. The free version is the same
+            deletion engine, capped at three items a run — try it first.
+          </p>
+        </div>
+        <div>
+          <h3>What isn't promised</h3>
+          <p class="muted" style="margin-top:.6rem">
+            The extension works by driving Google AI Studio's own interface, which
+            Google can change at any time and without notice. Fixes ship as quickly
+            as is practical, but uninterrupted operation cannot be guaranteed. The
+            software is provided as-is, without warranty.
+          </p>
+        </div>
+        <div>
+          <h3>Deleting things is your call</h3>
+          <p class="muted" style="margin-top:.6rem">
+            The extension deletes exactly what you select. Items go to your AI
+            Studio trash and stay recoverable for 30 days, but you are responsible
+            for what you choose to remove. Check your selection before confirming.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================== cta -->
+  <section>
+    <div class="wrap col">
+      <p class="eyebrow">Ready when you are</p>
+      <h2 style="margin-top:.7rem">Stop clicking delete.</h2>
+      <p class="lede" style="margin-top:.85rem">
+        Install the free version and clear three. If you like how it works,
+        Pro is nine dollars and removes the ceiling.
+      </p>
+      <div class="btn-row" style="margin-top:1.8rem">
+        <a class="btn btn-primary" href="REPLACE_CHECKOUT_URL">Get Pro</a>
+        <a class="btn" href="REPLACE_WEBSTORE_URL">Install free version</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <span>© <span id="year">2026</span> AI Studio Bulk Delete</span>
+      <a href="REPLACE_WEBSTORE_URL">Chrome Web Store</a>
+      <a href="#faq">FAQ</a>
+      <a href="#privacy">Privacy</a>
+      <a href="#terms">Terms</a>
+      <a href="mailto:REPLACE_SUPPORT_EMAIL">Contact</a>
+    </div>
+    <p class="legal">
+      Not affiliated with, endorsed by, or sponsored by Google LLC. “Google AI
+      Studio” and “Google” are trademarks of Google LLC, referred to here only to
+      describe the site this extension works with. This is an independent tool
+      that operates entirely inside your own browser.
+    </p>
+  </div>
+</footer>
+
+<script>
+(() => {
+  'use strict';
+
+  const ITEMS = [
+    ['Refactor auth middleware',      '2 days ago'],
+    ['Untitled prompt',               '4 days ago'],
+    ['Recipe ideas for the week',     '11 Jul 2026'],
+    ['Summarise quarterly report',    '9 Jul 2026'],
+    ['Debug CORS preflight',          '2 Jul 2026'],
+    ['Untitled prompt',               '28 Jun 2026'],
+    ['Translate onboarding copy',     '21 Jun 2026'],
+  ];
+
+  const tbody   = document.getElementById('rows');
+  const chip    = document.getElementById('chip');
+  const statusL = document.getElementById('status');
+  const countL  = document.getElementById('count');
+  const delBtn  = document.getElementById('delBtn');
+  const selAll  = document.getElementById('selectAll');
+  const replay  = document.getElementById('replay');
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  let run = 0; // bumped on replay so an in-flight loop abandons itself
+
+  function build() {
+    tbody.replaceChildren();
+    for (const [name, when] of ITEMS) {
+      const tr = document.createElement('tr');
+      tr.className = 'row';
+
+      const c1 = document.createElement('td');
+      c1.className = 'c-check';
+      const box = document.createElement('span');
+      box.className = 'box';
+      c1.appendChild(box);
+
+      const c2 = document.createElement('td');
+      const t = document.createElement('span');
+      t.className = 'title';
+      t.textContent = name;
+      c2.appendChild(t);
+
+      const c3 = document.createElement('td');
+      c3.className = 'c-when';
+      c3.textContent = when;
+
+      tr.append(c1, c2, c3);
+      tbody.appendChild(tr);
+    }
+  }
+
+  const live = () => [...tbody.querySelectorAll('tr.row:not(.dead)')];
+  const setCount = () => {
+    const rows = live();
+    countL.textContent = `${rows.filter((r) => r.classList.contains('on')).length} of ${rows.length} selected`;
+  };
+
+  function setPlan(pro) {
+    chip.textContent = pro ? 'Pro' : 'Free · 3 per run';
+    chip.classList.toggle('pro', pro);
+  }
+
+  async function removeRow(tr, ms) {
+    tr.classList.add('working');
+    await sleep(ms);
+    tr.classList.add('gone');
+    await sleep(ms * 0.5);
+    tr.classList.add('dead');
+    tr.style.display = 'none';
+    tr.classList.remove('on', 'working');
+  }
+
+  // Static end-state for anyone who asked not to see motion.
+  function still() {
+    build();
+    live().slice(0, 4).forEach((r) => { r.classList.add('dead'); r.style.display = 'none'; });
+    setPlan(true);
+    statusL.textContent = 'Deleted 4';
+    setCount();
+  }
+
+  async function cycle(token) {
+    const alive = () => token === run;
+
+    build();
+    setPlan(false);
+    statusL.textContent = '';
+    setCount();
+    await sleep(900);
+    if (!alive()) return;
+
+    // Free: tick six, but only three can go.
+    for (const tr of live().slice(0, 6)) {
+      if (!alive()) return;
+      tr.classList.add('on');
+      setCount();
+      await sleep(190);
+    }
+    delBtn.textContent = 'Delete first 3';
+    await sleep(700);
+    if (!alive()) return;
+
+    for (let i = 0; i < 3; i++) {
+      if (!alive()) return;
+      statusL.textContent = `Deleting ${i + 1}/3…`;
+      await removeRow(live().find((r) => r.classList.contains('on')), 520);
+      setCount();
+    }
+    if (!alive()) return;
+    statusL.textContent = 'Deleted 3 — 3 still selected';
+    await sleep(1500);
+    if (!alive()) return;
+
+    // Pro: the ceiling comes off.
+    setPlan(true);
+    delBtn.textContent = 'Delete selected';
+    statusL.textContent = '';
+    await sleep(600);
+    if (!alive()) return;
+
+    live().forEach((r) => r.classList.add('on'));
+    setCount();
+    await sleep(650);
+    if (!alive()) return;
+
+    const total = live().length;
+    for (let i = 0; i < total; i++) {
+      if (!alive()) return;
+      const left = total - i;
+      statusL.textContent = `Deleting ${i + 1}/${total}… · ~${left * 14}s left`;
+      await removeRow(live()[0], 330);
+      setCount();
+    }
+    if (!alive()) return;
+
+    statusL.textContent = `Deleted ${total}`;
+    countL.textContent = 'Library empty';
+    await sleep(2600);
+    if (!alive()) return;
+    cycle(token);
+  }
+
+  function start() {
+    run++;
+    delBtn.textContent = 'Delete selected';
+    if (reduced.matches) still();
+    else cycle(run);
+  }
+
+  replay.addEventListener('click', start);
+  reduced.addEventListener('change', start);
+
+  // Don't animate off-screen; it's the hero, but tabs get backgrounded.
+  let started = false;
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting && !started) { started = true; start(); }
+    }
+  }, { threshold: 0.2 });
+  io.observe(document.getElementById('demo'));
+
+  build();
+  setCount();
+  selAll.setAttribute('aria-hidden', 'true');
+})();
+</script>
+
+</body>
+</html>
