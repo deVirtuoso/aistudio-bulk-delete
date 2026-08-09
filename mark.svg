@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="AI Studio Bulk Delete">
+  <defs><clipPath id="tile"><rect width="512" height="512" rx="112.6"/></clipPath></defs>
+  <rect width="512" height="512" rx="112.6" fill="#D9A441"/>
+  <g clip-path="url(#tile)">
+    <rect x="294.1" y="108.0" width="317.4" height="47.1" rx="23.6" fill="#14171C"/>
+    <rect x="179.8" y="191.0" width="317.4" height="47.1" rx="23.6" fill="#14171C"/>
+    <rect x="97.3" y="273.9" width="317.4" height="47.1" rx="23.6" fill="#14171C"/>
+    <rect x="97.3" y="356.9" width="317.4" height="47.1" rx="23.6" fill="#14171C"/>
+  </g>
+</svg>
